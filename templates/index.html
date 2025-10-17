@@ -1,0 +1,94 @@
+  <!DOCTYPE html>
+  <html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <title>Predicción diabetes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+      body {
+        background: #f8f9fa;
+      }
+      .card {
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      }
+      .btn-hospital {
+        background-color: #007bff;
+        color: white;
+        border-radius: 10px;
+      }
+      .btn-hospital:hover {
+        background-color: #0056b3;
+      }
+      .resultado {
+        font-size: 1.4rem;
+        font-weight: bold;
+      }
+      .tooltip-icon {
+        color: #0d6efd;
+        cursor: pointer;
+        margin-left: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container d-flex align-items-center justify-content-center min-vh-100">
+      <div class="card p-4 w-100" style="max-width: 650px;">
+        <h3 class="text-center mb-4">🩺 Predicción de Riesgo Cardiovascular</h3>
+        <form method="POST" class="row g-3">
+
+          {% set campos = [
+            ('GenHlth','Estado general de salud (1-5)','En general, ¿diría que su salud es? (1 = excelente, 5 = mala)'),
+            ('HighBP','Hipertensión (0/1)','¿Tiene presión arterial alta? (0 = no, 1 = sí)'),
+            ('BMI','Índice de Masa Corporal','Índice de Masa Corporal calculado por peso y estatura'),
+            ('DiffWalk','Dificultad al caminar (0/1)','¿Tiene serias dificultades para caminar o subir escaleras? (0 = no, 1 = sí)'),
+            ('HighChol','Colesterol alto (0/1)','¿Tiene colesterol alto? (0 = no, 1 = sí)'),
+            ('Age','Edad (categoría numérica)','Categoría de edad (ej: 9 = 60-64 años)'),
+            ('HeartDiseaseorAttack','Enf. cardiaca o ataque (0/1)','¿Ha tenido enfermedad coronaria o infarto de miocardio? (0 = no, 1 = sí)'),
+            ('PhysHlth','Salud física - días malos','¿Durante cuántos días en los últimos 30 días su salud física no fue buena? (1-30)'),
+            ('Stroke','Derrame cerebral (0/1)','¿Ha tenido un derrame cerebral? (0 = no, 1 = sí)'),
+            ('MentHlth','Salud mental - días malos','¿Durante cuántos días en los últimos 30 días su salud mental no fue buena? (1-30)'),
+            ('PhysActivity','Actividad física (0/1)','¿Realizó actividad física en los últimos 30 días? (0 = no, 1 = sí)'),
+            ('Education','Nivel educativo (1-6)','Nivel de educación alcanzado (1 = bajo, 6 = alto)'),
+            ('Income','Nivel de ingresos (1-8)','Nivel de ingresos (1 = bajo, 8 = alto)')
+          ] %}
+
+          {% for key, label, info in campos %}
+          <div class="col-12">
+            <label class="form-label">
+              {{ label }}
+              <span class="tooltip-icon" data-bs-toggle="tooltip" title="{{ info }}">❓</span>
+            </label>
+            <input type="number" step="any" name="{{ key }}" class="form-control" required>
+          </div>
+          {% endfor %}
+
+          <div class="col-12 text-center">
+            <button type="submit" class="btn btn-hospital px-5">Calcular</button>
+          </div>
+        </form>
+
+        {% if probabilidad %}
+          <div class="alert alert-info text-center mt-4 resultado">
+            Riesgo estimado: {{ probabilidad }}%
+          </div>
+        {% endif %}
+
+        {% if error %}
+          <div class="alert alert-danger text-center mt-4">
+            Error: {{ error }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <script>
+      // Inicializar tooltips
+      var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+      var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+      })
+    </script>
+  </body>
+  </html>
